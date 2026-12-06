@@ -1,0 +1,18 @@
+{
+  "shared-memory": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 /path/to/.shared-memory/harness/hook_bridge.py --agent antigravity --event SessionStart",
+        "timeout": 10
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 /path/to/.shared-memory/harness/hook_bridge.py --agent antigravity --event Stop",
+        "timeout": 10
+      }
+    ]
+  }
+}

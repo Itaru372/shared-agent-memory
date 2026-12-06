@@ -1,0 +1,3 @@
+[mcp_servers.shared-memory]
+command = "python3"
+args = ["/path/to/.shared-memory/harness/mcp_server.py", "--agent", "codex"]
