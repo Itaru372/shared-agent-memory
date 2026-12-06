@@ -2,90 +2,98 @@
 
 # Shared Agent Memory
 
-**One local-first memory brain shared across Antigravity, Codex CLI, Devin CLI, Claude Code, Cursor, and every MCP-capable AI coding agent.**
+**One local-first memory brain for every AI coding agent.**  
+*Record once in any agent. Recall everywhere in milliseconds — zero dependencies, zero API cost, 100% human-owned.*
 
 [![CI](https://github.com/Itaru372/shared-agent-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/Itaru372/shared-agent-memory/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20(stdlib%20only)-brightgreen.svg)](#why-shared-agent-memory)
-[![MCP Compatible](https://img.shields.io/badge/MCP-stdio%20(NDJSON%20%2B%20LSP)-purple.svg)](#mcp-tools--resources)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-brightgreen.svg)](#why-shared-agent-memory)
+[![MCP](https://img.shields.io/badge/MCP-stdio%20NDJSON%20%2B%20LSP-purple.svg)](#mcp-tools-and-resources)
 
-**English** | **[日本語 (Japanese)](README.ja.md)**
+**English** · [日本語](README.ja.md)
+
+[Quick Start](#quick-start) · [Why Shared Agent Memory](#why-shared-agent-memory) · [Comparison](#comparison) · [Architecture](#architecture) · [MCP Tools](#mcp-tools-and-resources) · [CLI](#installer-and-cli-reference)
 
 </div>
 
 ---
 
-Stop repeating your coding preferences, architecture decisions, device quirks, and hard-won debugging fixes every time you switch between AI coding tools.
+## Why Shared Agent Memory
 
-**Shared Agent Memory** gives all of your local AI agents a **single source of truth** at `~/.shared-memory/`—backed by human-editable **Markdown + Git**, indexed by **SQLite WAL + FTS5 (with Japanese/CJK bigram support)**, injected automatically via **non-blocking lifecycle hooks**, and served over a **dual-framing MCP server** with **zero external dependencies**.
+Modern engineering workflows rarely rely on a single AI tool. You might prototype in **Antigravity**, refactor in **Claude Code**, run terminal tasks in **Codex CLI**, delegate background work to **Devin CLI**, and edit in **Cursor**—yet every agent starts with amnesia about what the others already learned.
+
+Existing memory layers force an unnecessary compromise: either **heavy infrastructure** (vector databases, graph engines, Docker containers, recurring LLM API bills, opaque embeddings) or **single-agent silos** that break on non-English queries and bloat your context window.
+
+**Shared Agent Memory** takes a different approach:
+
+- **One Brain Across All Agents**: A single `~/.shared-memory/` store shared seamlessly over MCP and lifecycle hooks. A root cause discovered in Codex CLI is immediately known to Claude Code and Antigravity on the next session start.
+- **Zero Infrastructure, Zero Cost**: Written purely in the Python 3.9+ standard library. No `pip install`, no Docker, no vector DB, no background daemon, and no external API keys.
+- **Markdown as Truth, SQLite for Speed**: Every memory lives as a readable, Git-versioned Markdown file with YAML frontmatter. SQLite WAL + FTS5 accelerates retrieval—and can be deterministically rebuilt from Markdown at any time.
+- **Engineered for Real Daily Coding**: Dedicated Japanese/CJK bigram search, automatic `2.4x` workspace (`cwd`) relevance boosting, a strict `11.5 KB` startup context cap, non-blocking async hooks, and built-in secret redaction.
 
 ---
 
-## Install in 30 Seconds — Paste This Prompt to Your AI Agent
+## Quick Start
 
-Already using **Antigravity, Claude Code, Codex CLI, Devin CLI, or Cursor**? Just paste the prompt below into your agent and let it install and verify everything for you:
+### Option 1: Agent-Assisted Setup
+
+Paste the following prompt into any MCP-capable coding agent (**Antigravity**, **Claude Code**, **Codex CLI**, **Devin CLI**, or **Cursor**) to clone, configure, and verify the installation automatically:
 
 ```text
-Please install and set up Shared Agent Memory from https://github.com/Itaru372/shared-agent-memory on this machine:
+Install and configure Shared Agent Memory from https://github.com/Itaru372/shared-agent-memory on this machine:
 
-1. Clone https://github.com/Itaru372/shared-agent-memory into a clean local directory (e.g. ~/.local/share/shared-agent-memory), or pull if it already exists.
-2. Run `python3 install.py --dry-run` first and check which local AI agents (Antigravity, Codex, Devin, Claude Code, Cursor) are detected.
-3. Run `python3 install.py` (pass `--lang ja` if you want Japanese agent rules, or leave default `--lang en` for English). It will automatically create `.bak-shared-memory` backups before modifying any agent config.
-4. Verify the installation by running `python3 ~/.shared-memory/harness/cli.py doctor` and confirm `"healthy": true`.
-5. Run a quick MCP smoke check against `python3 ~/.shared-memory/harness/mcp_server.py --agent test` (`initialize` -> `tools/call` `memory_status`) and report what agents were wired and the exact health status.
+1. Clone https://github.com/Itaru372/shared-agent-memory to ~/.local/share/shared-agent-memory (or run `git pull` if it already exists).
+2. Run `python3 ~/.local/share/shared-agent-memory/install.py --dry-run` to inspect detected agents and planned configuration changes.
+3. Run `python3 ~/.local/share/shared-agent-memory/install.py` (add `--lang ja` for Japanese rule snippets). Existing configuration files are backed up with a `.bak-shared-memory` suffix before modification.
+4. Run `python3 ~/.shared-memory/harness/cli.py doctor` and confirm `"healthy": true`.
+5. Run a stdio MCP smoke test (`initialize` -> `tools/call` `memory_status`) against `python3 ~/.shared-memory/harness/mcp_server.py --agent test`, then report the configured agents and health status.
 ```
 
-> **Want to install it yourself in 3 commands?**
-> ```bash
-> git clone https://github.com/Itaru372/shared-agent-memory.git ~/.local/share/shared-agent-memory
-> python3 ~/.local/share/shared-agent-memory/install.py
-> python3 ~/.shared-memory/harness/cli.py doctor
-> ```
-> Requires only **Python 3.9+** and **Git** (optional, for version history). No `pip install`, no Docker, no Node.js, no API keys, no background daemon.
+### Option 2: Manual Setup
+
+```bash
+git clone https://github.com/Itaru372/shared-agent-memory.git ~/.local/share/shared-agent-memory
+python3 ~/.local/share/shared-agent-memory/install.py
+python3 ~/.shared-memory/harness/cli.py doctor
+```
 
 ---
 
-## Why Shared Agent Memory?
+## Key Features
 
-Most agent memory tools fall into one of two traps:
-1. **Heavy cloud/database stacks** (vector DBs + graph DBs + LLM extraction pipelines) that burn API tokens, require Docker/services, and lock your knowledge inside opaque embeddings.
-2. **Single-agent silos** or toy JSONL files that only work with one CLI, break on CJK/Japanese queries, bloat your context window, or silently leak secrets onto disk.
+- **Cross-Agent Single Source of Truth**: Antigravity, Codex CLI, Devin CLI, Claude Code, Cursor, and custom MCP clients read and write the same `~/.shared-memory/` store with per-entry `source_agent` provenance.
+- **Zero External Dependencies**: Runs on Python 3.9+ standard library only (`sqlite3`, `fcntl`, `hashlib`, `json`, `subprocess`). No `pip`, virtualenvs, Docker, Node.js, or external API keys required.
+- **Markdown-First Storage & Git Audit Trail**: Every memory is stored as a human-readable `.md` file with YAML frontmatter and committed automatically to a local Git repository. `index.sqlite` is a disposable cache rebuildable via `cli.py rebuild`.
+- **CJK-Aware Hybrid Search**: Combines SQLite FTS5 (`unicode61`) with NFKC normalization, a dedicated `cjk_bigrams` column for Japanese/CJK recall, BM25 field weighting, `cwd` scope boosting (`2.4x` for exact workspace match), kind priority weights, and an escaped `LIKE` fallback.
+- **Token-Budgeted Startup Context**: Automatically compiles `core.md` within a strict `11,500`-byte cap (`profile`, `rule`, `preference`, `tip`, `playbook`, and recent index). Search results return compact JSON with highlighted contextual snippets (`«match»`) and support batch reads (`memory_read(ids=[...])`).
+- **Non-Blocking Lifecycle Hooks**: `hook_bridge.py` handles `SessionStart`, `Stop`, and `SessionEnd` across agent-specific JSON envelopes, spawning a detached worker guarded by `fcntl.flock` and SHA-256 turn fingerprinting so agent sessions never stall.
+- **Built-In Secret Redaction**: Automatically scrubs private keys, Anthropic/OpenAI/Google/GitHub/Slack/AWS tokens, JWTs, Bearer headers, and inline `api_key`/`password` assignments into `[REDACTED_*]` placeholders before writing entries or JSONL logs.
+- **Dual-Framing MCP Server with Hot-Reload**: Auto-detects NDJSON and LSP-style `Content-Length` framing on stdio, reloads `store.py` / `log_util.py` / `obsidian_sync.py` on disk changes without restarting long-lived sessions, and refuses to open newer DB schema versions.
 
-**Shared Agent Memory** is engineered specifically for developers running **multiple AI coding agents side-by-side** on real projects:
+---
 
-### Honest Comparison vs. Alternatives
+## Comparison
 
-| Capability | **Shared Agent Memory** | **Mem0 / OpenMemory** | **Graphiti (Zep)** | **claude-mem** | **Basic Memory** | **Official MCP `server-memory`** |
+| Dimension | **Shared Agent Memory** | **Mem0 / OpenMemory** | **Graphiti (Zep)** | **claude-mem** | **Basic Memory** | **MCP `server-memory`** |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Multi-Agent Shared Store** | **Built-in** (Antigravity, Codex, Devin, Claude Code, Cursor) | App/API-centric | App/API-centric | Claude Code-focused | MCP clients | MCP clients |
-| **Runtime Dependencies** | **0 (Python 3.9+ stdlib)** | Python/Node + Vector DB + LLM | Neo4j / FalkorDB + LLM | SQLite + Chroma + runtime | Python / `uv` + deps | Node.js / npm |
-| **Cloud / LLM API Cost** | **$0 (100% local)** | Requires LLM + embedder (or SaaS) | Requires LLM + embedder | Local or LLM compression | $0 (local) | $0 (local) |
-| **Source of Truth** | **Markdown + YAML frontmatter + Auto-Git** | Vector / DB records | Graph DB nodes/edges | SQLite + vector store | Markdown files | Flat JSONL file |
-| **Japanese / CJK Full-Text Search** | **Dedicated CJK bigram column + NFKC + `LIKE` fallback** | Depends on embedder | Depends on embedder | Vector similarity | Standard SQLite | Exact string match |
-| **Project-Local (`cwd`) Boost** | **Automatic 2.4x scope boost** for current workspace | Manual filter/metadata | Manual query | Project/session filter | Manual search | None |
-| **Lifecycle Hooks** | **Non-blocking `SessionStart` + detached `Stop`/`SessionEnd`** | None (app SDK) | None (app SDK) | Claude Code hooks | None | None |
-| **Startup Token Budget** | **Compiled `core.md` (11.5 KB cap)** + `cwd` brief | Top-K retrieval | Graph retrieval | Compressed history | Manual reads | Dumps graph |
-| **Built-In Secret Redaction** | **Automatic regex scrubber** on saves, updates, forgets & logs | None out-of-the-box | None out-of-the-box | None out-of-the-box | None | None |
-| **MCP Framing & Hot-Reload** | **NDJSON + `Content-Length` (LSP) + module hot-reload** | HTTP / MCP | MCP server | Local process / MCP | FastMCP | stdio MCP |
-| **Self-Healing & Audit** | **`doctor --fix`, SQLite WAL, schema guard, Git commits** | DB-dependent | DB-dependent | DB-dependent | Re-index | Manual edit |
+| **Target Scope** | Multi-agent local coding workflows | Application & SaaS memory APIs | Temporal knowledge graphs | Claude Code local sessions | Personal Markdown knowledge base | Reference MCP graph implementation |
+| **Runtime Dependencies** | Python 3.9+ stdlib only | Vector DB + LLM / SaaS | Neo4j / FalkorDB + LLM | SQLite + Chroma + runtime | Python / `uv` + packages | Node.js / npm |
+| **External API Cost** | None (100% local) | LLM + embedding APIs | LLM + embedding APIs | Local or LLM compression | None (local) | None (local) |
+| **Source of Truth** | Markdown + YAML + local Git | Vector / relational DB | Graph DB | SQLite + vector store | Markdown files | Single JSONL file |
+| **CJK / Japanese Search** | Dedicated CJK bigram index + NFKC + `LIKE` fallback | Embedding-dependent | Embedding-dependent | Embedding-dependent | Standard SQLite | Exact substring |
+| **Workspace (`cwd`) Boost** | Automatic (`2.4x` scope boost) | Manual metadata filter | Manual query | Project / session scope | Manual query | None |
+| **Lifecycle Hooks** | `SessionStart` + detached async `Stop`/`SessionEnd` | None (SDK-driven) | None (SDK-driven) | Claude Code hooks | None | None |
+| **Startup Context Cap** | Compiled `core.md` (`11.5 KB` cap) | Top-K retrieval | Graph retrieval | Compressed summaries | Manual reads | Full graph dump |
+| **Secret Redaction** | Built-in regex scrubber (entries + logs) | Not built-in | Not built-in | Not built-in | None | None |
+| **MCP Transport & Reload** | stdio (NDJSON + `Content-Length`), hot-reload | HTTP / MCP | MCP server | Local process / MCP | FastMCP | stdio MCP |
+| **Integrity & Diagnostics** | `doctor --fix`, SQLite WAL, schema guard | DB-managed | DB-managed | DB-managed | Re-index | Manual |
 
-### 8 Engineering Decisions That Make a Real Difference
+### Design Trade-Offs and Scope
 
-1. **Zero Dependencies, Forever**: Runs on the system Python 3.9+ standard library (`sqlite3`, `json`, `fcntl`, `hashlib`, `subprocess`). No `pip`, no `venv` breakage, no Rust compiler, no Docker containers to babysit.
-2. **True Multi-Agent Interoperability**: One `SessionStart` in Antigravity, one architectural fix in Claude Code, one debugging lesson in Codex CLI, and one deployment note in Devin all write to and read from the exact same `~/.shared-memory/` store—tagged by `source_agent`.
-3. **Markdown is Truth, SQLite FTS5 is Disposable Speed**: Every memory is a readable `.md` file with YAML frontmatter under `entries/`, automatically committed to a local Git repo. Delete `index.sqlite` anytime and `cli.py rebuild` reconstructs the entire FTS5 index and `core.md` deterministically.
-4. **Actually Works for Japanese & Mixed-Language Codebases**: SQLite's built-in `unicode61` tokenizer splits English well but misses Japanese/CJK substrings. We extract normalized **CJK character bigrams** into a dedicated `cjk_bigrams` FTS5 column alongside `BM25` weights, `cwd` proximity boosting (`2.4x` exact workspace match), kind priority weights, and an escaped `LIKE` fallback.
-5. **Token-Efficient by Design**: Agents don't get flooded with 500 KB of stale notes at startup. `core.md` is automatically compiled within a strict **11,500-byte budget**, while `memory_search` returns compact JSON with highlighted contextual snippets (`«match»`) and supports batch `memory_read(ids=[...])` in a single round-trip.
-6. **Non-Blocking Hooks with Concurrency Safety**: `hook_bridge.py` injects `core.md` + `cwd`-relevant memories on `SessionStart`, then spawns a **detached background worker** on `Stop`/`SessionEnd` protected by `fcntl.flock` and SHA-256 turn fingerprinting—so your agent UI never hangs waiting for memory capture.
-7. **Defense-in-Depth Secret Redaction**: Before anything hits Markdown or JSONL logs, `log_util.py` scrubs private keys, Anthropic/OpenAI/Google/GitHub/Slack/AWS keys, JWTs, Bearer tokens, and inline `api_key=`/`password=` assignments, replacing them with `[REDACTED_*]`.
-8. **Resilient stdio MCP Server**: Speaks **both** newline-delimited JSON-RPC (NDJSON) and `Content-Length` (LSP-style) framing automatically, hot-reloads `store.py`/`log_util.py`/`obsidian_sync.py` when updated on disk, and guards against opening newer DB schemas.
-
-### When Should You Choose Something Else?
-
-- Choose **Mem0** if you are building a **multi-tenant SaaS application** that needs managed cloud user-memory APIs and semantic vector clustering across millions of end-user chats.
-- Choose **Graphiti (Zep)** if your primary workload requires a **temporal entity-relationship graph** tracking complex evolving fact edges in Neo4j/FalkorDB.
-- Choose **Shared Agent Memory** if you want a **fast, free, private, inspectable, zero-dependency local brain** shared across all your AI coding agents on macOS or Linux/WSL.
+- **Use Mem0** when building multi-tenant end-user applications that require managed cloud storage, semantic vector clustering, and hosted memory APIs.
+- **Use Graphiti (Zep)** when your domain requires bi-temporal entity-relationship graphs backed by a dedicated graph database.
+- **Use Shared Agent Memory** when you need a local, zero-cost, inspectable, cross-agent memory layer for CLI/IDE coding agents on macOS, Linux, or WSL.
 
 ---
 
@@ -98,24 +106,24 @@ flowchart LR
         A2["Codex CLI"]
         A3["Devin CLI"]
         A4["Claude Code"]
-        A5["Cursor / Any MCP"]
+        A5["Cursor / MCP Clients"]
     end
 
-    subgraph Interface["Zero-Dep Interface Layer"]
-        MCP["mcp_server.py<br/>(stdio NDJSON + Content-Length<br/>Hot-Reload + 7 Tools)"]
-        HOOK["hook_bridge.py<br/>(SessionStart Inject +<br/>Detached Async Capture)"]
-        CLI["cli.py<br/>(doctor / search / rebuild / logs)"]
+    subgraph Interface["Interface Layer (stdlib only)"]
+        MCP["mcp_server.py<br/>stdio (NDJSON + Content-Length)<br/>Hot-Reload / 7 Tools"]
+        HOOK["hook_bridge.py<br/>SessionStart Context +<br/>Detached Async Capture"]
+        CLI["cli.py<br/>doctor / search / rebuild / logs"]
     end
 
     subgraph Engine["Store Engine (store.py + log_util.py)"]
-        LOCK["fcntl.flock +<br/>Secret Redaction +<br/>Content Hash Dedup"]
-        MD["entries/**/*.md<br/>(Single Source of Truth)"]
-        GIT["Local Git Repo<br/>(Auto-Audit History)"]
+        LOCK["fcntl.flock +<br/>Secret Redaction +<br/>SHA-256 Dedup"]
+        MD["entries/**/*.md<br/>Canonical Source of Truth"]
+        GIT["Local Git Repository<br/>Versioned Audit Trail"]
         SQL["index.sqlite (WAL)<br/>FTS5 + CJK Bigrams"]
-        CORE["core.md<br/>(11.5 KB Startup Brief)"]
+        CORE["core.md<br/>Compiled 11.5 KB Brief"]
     end
 
-    OBS["Optional Obsidian Mirror<br/>(One-Way Diff Sync)"]
+    OBS["Obsidian Vault Mirror<br/>(Optional, One-Way Diff)"]
 
     A1 & A2 & A3 & A4 & A5 <--> MCP
     A1 & A2 & A3 & A4 --> HOOK
@@ -127,168 +135,178 @@ flowchart LR
     MD & CORE -.-> OBS
 ```
 
-### Store Layout (`~/.shared-memory/`)
+### Store Layout
 
 ```text
 ~/.shared-memory/
-├── core.md                 # Auto-compiled startup brief (<= 11.5 KB)
+├── core.md                 # Compiled startup brief (<= 11.5 KB)
 ├── index.sqlite            # Disposable SQLite WAL + FTS5 index (gitignored)
-├── .git/                   # Local audit trail of every memory change
+├── .git/                   # Automatic commit history of all memory changes
 ├── entries/
 │   ├── profile/            # profile, preference, rule
 │   ├── tips/               # tip
 │   ├── projects/           # project, decision, failure
-│   ├── playbooks/          # playbook (reusable SOPs)
-│   ├── episodes/           # episode (session summaries)
+│   ├── playbooks/          # playbook
+│   ├── episodes/           # episode
 │   ├── rollouts/           # rollout (imported Codex rollouts)
-│   └── archive/            # soft-deleted memories via forget()
-├── harness/                # Deployed Python scripts
-└── state/                  # JSONL logs (errors.log, mcp.log, hooks.log) + lockfiles
+│   └── archive/            # soft-deleted entries via forget()
+├── harness/                # Deployed Python modules
+└── state/                  # Rotating JSONL logs (errors.log, mcp.log, hooks.log) and locks
 ```
-
----
-
-## MCP Tools & Resources
-
-The stdio MCP server (`harness/mcp_server.py`) exposes **7 tools** and **1 resource**:
-
-| Tool | Purpose | Key Highlights |
-| :--- | :--- | :--- |
-| `memory_get_context` | Load startup context | Returns `core.md` + `cwd`-relevant & `query`-matched memories within `max_bytes`. |
-| `memory_search` | Search all memories | Two-stage FTS5 (`strict` AND -> `relaxed` OR -> escaped `LIKE` fallback), CJK bigrams, `cwd` boost, contextual snippets, optional `include_body`. |
-| `memory_read` | Read full entry/entries | Accepts single `id` or batch `ids` (up to 10 entries in one call). |
-| `memory_save` | Save or upsert a memory | Supports `upsert_key` for living topics, SHA-256 content-hash deduplication, secret redaction, FTS5 update, `core.md` recompile, and git commit. |
-| `memory_update` | Update or append | Replace or `append` Markdown sections; merges tags/keywords; automatically restores archived entries if updated. |
-| `memory_forget` | Archive (soft-delete) | Moves entry to `entries/archive/`, removes from active FTS5 search, preserves Git history and redacted reason. |
-| `memory_status` | Inspect health & stats | Counts by `kind` and `source_agent`, DB schema version, recent errors, and hot-reload/stale code status. |
-
-**Resource**: `memory://core` (`text/markdown`) — returns the current context brief.
 
 ### Memory Kinds
 
-| Kind | Directory | Weight | Use For |
-| :--- | :--- | :--- | :--- |
-| `rule` | `entries/profile/` | `1.35` | Hard rules & mandatory guardrails |
-| `preference` | `entries/profile/` | `1.30` | User communication, UI/UX, and tool preferences |
-| `profile` | `entries/profile/` | `1.25` | User background, stack, and active projects |
-| `tip` | `entries/tips/` | `1.20` | General tips & verification boundaries |
-| `decision` | `entries/projects/` | `1.15` | Architectural & design choices with rationale |
-| `failure` | `entries/projects/` | `1.15` | Root causes, bugs, and fixes to avoid repeating |
-| `playbook` | `entries/playbooks/` | `1.10` | Step-by-step operational procedures |
-| `project` | `entries/projects/` | `1.05` | Project-scoped state, setup, and conventions |
+| Kind | Directory | Search Weight | Intended Content |
+| :--- | :--- | :---: | :--- |
+| `rule` | `entries/profile/` | `1.35` | Mandatory constraints and operating rules |
+| `preference` | `entries/profile/` | `1.30` | Communication, UI/UX, and workflow preferences |
+| `profile` | `entries/profile/` | `1.25` | Developer background, stack, and active workspace overview |
+| `tip` | `entries/tips/` | `1.20` | General tips and verification boundaries |
+| `decision` | `entries/projects/` | `1.15` | Architectural and design decisions with rationale |
+| `failure` | `entries/projects/` | `1.15` | Root causes, incidents, and validated fixes |
+| `playbook` | `entries/playbooks/` | `1.10` | Reusable step-by-step operational procedures |
+| `project` | `entries/projects/` | `1.05` | Project-scoped configuration, conventions, and state |
 | `episode` | `entries/episodes/` | `1.00` | Substantive session summaries (manual or hook-captured) |
 | `rollout` | `entries/rollouts/` | `0.75` | Imported historical Codex rollout summaries |
 
 ---
 
-## Installer & CLI Reference
+## MCP Tools and Resources
 
-### `install.py` Options
+`harness/mcp_server.py` exposes **7 tools** and **1 resource** (`memory://core`, `text/markdown`):
+
+| Tool | Description |
+| :--- | :--- |
+| `memory_get_context` | Returns `core.md` plus memories matched to `cwd` and optional `query` within `max_bytes`. |
+| `memory_search` | Runs two-stage FTS5 (`strict` AND -> `relaxed` OR -> escaped `LIKE` fallback) with CJK bigrams, `cwd` boost, compact JSON snippets, and optional `include_body`. |
+| `memory_read` | Reads full metadata and Markdown body for a single `id` or a batch of up to 10 `ids`. |
+| `memory_save` | Saves or upserts an entry (via `upsert_key`), applies secret redaction and SHA-256 deduplication, updates FTS5, recompiles `core.md`, and commits to Git. |
+| `memory_update` | Replaces or appends Markdown content, merges tags/keywords, and reactivates archived entries if updated. |
+| `memory_forget` | Soft-deletes an entry by moving it to `entries/archive/`, removing it from active FTS5 search while preserving Git history. |
+| `memory_status` | Reports counts by kind and source agent, schema version, recent error summary, and hot-reload status. |
+
+---
+
+## Installer and CLI Reference
+
+### Installer (`install.py`)
 
 ```bash
 python3 install.py [OPTIONS]
 ```
 
-| Flag | Default | Description |
+| Option | Default | Description |
 | :--- | :--- | :--- |
-| `--root PATH` | `~/.shared-memory` | Override store directory (or set `SHARED_MEMORY_HOME`). |
-| `--home PATH` | `~` | Override home directory used for agent config discovery. |
-| `--agents LIST` | `auto` | Comma-separated: `auto`, `none`, `antigravity`, `codex`, `devin`, `claude-code`, `cursor`. |
-| `--link` | `false` | Symlink `harness/` from the cloned repo instead of copying files. |
-| `--no-hooks` | `false` | Register MCP servers only; skip lifecycle hooks. |
-| `--no-rules` | `false` | Skip writing memory usage rules into `AGENTS.md` / `CLAUDE.md` / rules dir. |
-| `--lang en\|ja` | `en` | Language for installed agent rule snippets. |
-| `--python PATH` | `sys.executable` | Python 3 interpreter path written into generated configs. |
-| `--dry-run` | `false` | Preview all planned actions without modifying any files. |
+| `--root PATH` | `~/.shared-memory` | Override store root directory (also configurable via `SHARED_MEMORY_HOME`). |
+| `--home PATH` | `~` | Override home directory for agent configuration discovery. |
+| `--agents LIST` | `auto` | Comma-separated targets: `auto`, `none`, or any of `antigravity`, `codex`, `devin`, `claude-code`, `cursor`. |
+| `--link` | `false` | Symlink `harness/` from the cloned repository instead of copying files. |
+| `--no-hooks` | `false` | Configure MCP servers only; skip lifecycle hooks. |
+| `--no-rules` | `false` | Skip writing agent rule snippets. |
+| `--lang en\|ja` | `en` | Language for installed rule snippets. |
+| `--python PATH` | `sys.executable` | Python 3 interpreter path written into generated commands. |
+| `--dry-run` | `false` | Output planned actions as JSON without modifying files. |
 
-### `cli.py` Subcommands
+### CLI (`harness/cli.py`)
 
 ```bash
-python3 ~/.shared-memory/harness/cli.py [--root PATH] <command>
+python3 ~/.shared-memory/harness/cli.py [--root PATH] <subcommand>
 ```
 
-- `status` — Show active/archived entry counts, breakdown by kind/agent, schema version, and recent errors.
-- `search "query" [--cwd PATH] [--kind KIND] [--limit 8] [--no-rollouts]` — Search with FTS5 + CJK bigrams + CWD boost.
-- `read <id> [--raw]` — Print entry metadata + body (or raw Markdown body).
-- `context [--cwd PATH] [--query TEXT] [--max-bytes 12000]` — Print the compiled startup context brief.
-- `save --title "..." --content "..." [--kind decision] [--scope global] [--upsert-key ...]` — Save or upsert from CLI/stdin (`--content -`).
-- `update <id> [--content ...] [--append ...]` — Update or append to an existing entry.
-- `forget <id> [--reason "..."]` — Archive an entry while preserving Git history.
-- `rebuild` — Rebuild `index.sqlite` and `core.md` purely from `entries/**/*.md`.
-- `doctor [--fix]` — Audit SQLite/FTS5 integrity, disk-vs-DB drift, Git dirty state, stale MCP processes, and logs (`--fix` repairs index & commits untracked managed files).
-- `logs [--kind errors|mcp|hooks] [--tail 30] [--agent NAME] [--level ERROR|WARNING]` — Inspect structured JSONL logs.
-- `migrate-codex` — Safely import existing `~/.codex/memories/` into `~/.shared-memory/` (read-only on source, idempotent via `upsert_key`).
-- `sync-obsidian [--target DIR]` — One-way differential mirror to an Obsidian Vault.
+| Subcommand | Description |
+| :--- | :--- |
+| `status` | Display store statistics, schema version, and 24h error summary. |
+| `search <query>` | Search entries (`--cwd`, `--kind`, `--limit`, `--no-rollouts`). |
+| `read <id>` | Print entry JSON or raw Markdown body (`--raw`). |
+| `context` | Render the compiled startup context brief (`--cwd`, `--query`, `--max-bytes`). |
+| `save` | Save or upsert an entry (`--title`, `--content` or `-` for stdin, `--kind`, `--scope`, `--upsert-key`). |
+| `update <id>` | Replace or append to an existing entry (`--content`, `--append`). |
+| `forget <id>` | Archive an entry with an optional `--reason`. |
+| `rebuild` | Deterministically rebuild `index.sqlite` and `core.md` from `entries/**/*.md`. |
+| `doctor [--fix]` | Check SQLite/FTS5 integrity, disk-vs-DB drift, dirty Git state, and stale MCP processes (`--fix` repairs and commits). |
+| `logs` | Query structured JSONL logs (`--kind errors\|mcp\|hooks`, `--tail`, `--agent`, `--level`). |
+| `migrate-codex` | Idempotently import `~/.codex/memories/` without modifying the source directory. |
+| `sync-obsidian` | Mirror memories one-way to an Obsidian Vault (`--target DIR`). |
 
 ---
 
-## Agent-by-Agent Config Locations
+## Agent Integration
 
-`install.py` automatically creates a one-time `.bak-shared-memory` backup before editing any existing file:
+`install.py` creates a one-time `.bak-shared-memory` backup before modifying any existing configuration file. Manual templates are available under [`examples/`](examples/).
 
-| Agent | MCP Config | Lifecycle Hooks | Rules | Example Templates |
+| Agent | MCP Configuration | Lifecycle Hooks | Rule File | Templates |
 | :--- | :--- | :--- | :--- | :--- |
 | **Antigravity** | `~/.gemini/config/mcp_config.json` | `~/.gemini/config/hooks.json` | `~/.gemini/config/rules/shared-memory.md` | [MCP](examples/mcp/antigravity.json) / [Hooks](examples/hooks/antigravity-hooks.json) |
 | **Codex CLI** | `~/.codex/config.toml` | `~/.codex/hooks.json` | `~/.codex/AGENTS.md` | [MCP](examples/mcp/codex.toml) / [Hooks](examples/hooks/codex-hooks.json) |
 | **Devin CLI** | `~/.config/devin/mcp_config.json` | `~/.config/devin/config.json` | `~/.config/devin/AGENTS.md` | [MCP](examples/mcp/devin.json) / [Hooks](examples/hooks/devin-config.json) |
 | **Claude Code** | `~/.claude.json` | `~/.claude/settings.json` | `~/.claude/CLAUDE.md` | [MCP](examples/mcp/claude-code.json) / [Hooks](examples/hooks/claude-code-settings.json) |
-| **Cursor** | `~/.cursor/mcp.json` | *(MCP tools only)* | *(optional via `.cursorrules`)* | [MCP](examples/mcp/cursor.json) |
+| **Cursor** | `~/.cursor/mcp.json` | — | *(optional)* | [MCP](examples/mcp/cursor.json) |
 
 ---
 
-## Optional: Obsidian Vault Mirror (Desktop & Mobile)
+## Optional Integrations
 
-Keep `~/.shared-memory/` as your sole writable source of truth while browsing everything cleanly in **Obsidian** (including mobile Obsidian via iCloud Drive on macOS/iOS):
+### Obsidian Vault Mirror
+
+Mirror `~/.shared-memory/` one-way to an Obsidian Vault (including mobile Obsidian via iCloud Drive on macOS/iOS) while keeping `~/.shared-memory/` as the sole writable source of truth:
 
 ```bash
-# Manual sync to any Obsidian Vault folder
 python3 ~/.shared-memory/harness/cli.py sync-obsidian --target "/path/to/ObsidianVault/Shared Memory"
-
-# Or enable automatic differential sync on every memory save/update/rebuild:
-export SHARED_MEMORY_OBSIDIAN_DIR="/path/to/ObsidianVault/Shared Memory"
-export SHARED_MEMORY_OBSIDIAN_LANG="en"   # or "ja"
 ```
 
-- Writes `00_Home.md` (dashboard + counts + recent 20 memories) and `Core_Brief.md`.
-- Compares UTF-8 content before writing so iCloud / cloud sync never churns unchanged files.
-- Set `SHARED_MEMORY_OBSIDIAN_AUTO=0` to disable automatic mirroring completely.
+To enable automatic differential mirroring after store mutations:
 
----
+```bash
+export SHARED_MEMORY_OBSIDIAN_DIR="/path/to/ObsidianVault/Shared Memory"
+export SHARED_MEMORY_OBSIDIAN_LANG="en"   # "en" or "ja"
+```
 
-## Migrating from Codex Memories
+Only files with changed UTF-8 content are rewritten atomically. Set `SHARED_MEMORY_OBSIDIAN_AUTO=0` to disable automatic mirroring.
 
-If you already used Codex CLI's built-in `~/.codex/memories/`, import them idempotently without touching or deleting the originals:
+### Codex Memory Migration
+
+Import existing `~/.codex/memories/` (`memory_summary.md`, `MEMORY.md`, `ad_hoc/notes/`, `skills/*/SKILL.md`, and `rollout_summaries/`) idempotently without modifying the source files:
 
 ```bash
 python3 ~/.shared-memory/harness/cli.py migrate-codex
 ```
 
-Imports `memory_summary.md`, `MEMORY.md` task groups, `extensions/ad_hoc/notes/`, `skills/*/SKILL.md` (as `playbook`), and `rollout_summaries/`.
+---
+
+## Environment Variables
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `SHARED_MEMORY_HOME` | `~/.shared-memory` | Override store root directory. |
+| `SHARED_MEMORY_OBSIDIAN_DIR` | macOS iCloud Obsidian path | Override Obsidian mirror target directory. |
+| `SHARED_MEMORY_OBSIDIAN_AUTO` | `1` | Set to `0`, `false`, `no`, or `off` to disable automatic Obsidian sync. |
+| `SHARED_MEMORY_OBSIDIAN_LANG` | `en` | Language for Obsidian `00_Home.md` and `Core_Brief.md` banners (`en` or `ja`). |
 
 ---
 
-## Running Tests & Environment Variables
+## Security and Privacy
+
+- **Local-only execution**: Makes zero outbound network requests.
+- **Defense-in-depth redaction**: Automatically redacts common secret patterns before writing entries or logs. See [SECURITY.md](SECURITY.md) for the threat model and reporting policy.
+- **Keep `~/.shared-memory/` private**: Do not publish your personal memory store to a public repository.
+
+---
+
+## Requirements and Development
+
+- **Operating System**: macOS, Linux, or Windows via WSL (requires POSIX `fcntl.flock`; native non-WSL Windows is not supported).
+- **Runtime**: Python 3.9+ with SQLite FTS5 support.
+- **Git**: Optional; recommended for automatic version history.
+
+Run the syntax check and test suite:
 
 ```bash
 python3 -m py_compile harness/*.py install.py tests/*.py
 python3 -m unittest discover -s tests -v
 ```
 
-| Environment Variable | Default | Description |
-| :--- | :--- | :--- |
-| `SHARED_MEMORY_HOME` | `~/.shared-memory` | Override store root directory. |
-| `SHARED_MEMORY_OBSIDIAN_DIR` | macOS iCloud Obsidian path | Override Obsidian mirror target directory. |
-| `SHARED_MEMORY_OBSIDIAN_AUTO` | `1` | Set to `0`/`false`/`off` to disable automatic Obsidian mirroring. |
-| `SHARED_MEMORY_OBSIDIAN_LANG` | `en` | Language for Obsidian `00_Home.md` and banner (`en` or `ja`). |
-
----
-
-## Requirements & Compatibility
-
-- **OS**: macOS, Linux, or Windows via WSL (uses POSIX `fcntl.flock`; native non-WSL Windows is not supported).
-- **Python**: 3.9+ (with `sqlite3` FTS5 enabled, standard in Python 3.9+ on macOS and major Linux distros).
-- **Git**: Optional, recommended for automatic versioned audit history.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 
-Released under the [MIT License](LICENSE). Anyone is free to use, modify, and distribute this project.
+[MIT License](LICENSE)
